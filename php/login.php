@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/historico.php';
 
 validarCamposTexto($_POST, ['login', 'senha']);
 
@@ -17,8 +18,11 @@ try {
     $usuario = $consulta->fetch(PDO::FETCH_ASSOC);
 
     if (!$usuario || !password_verify($senha, $usuario['senha_hash'])) {
+        registraHistorico($login, "login", 0);
         responderJSON(false, 'E-mail ou senha inválidos.', 401);
     }
+
+    registraHistorico($login, "login", 1);
 
     session_start();
     session_regenerate_id(true);

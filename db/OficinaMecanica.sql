@@ -78,3 +78,11 @@ CREATE TABLE ordens_servico (
     FOREIGN KEY (mecanico_id) REFERENCES mecanicos(id)
 );
 GO
+
+CREATE TABLE historico (
+ id INT IDENTITY(1,1) PRIMARY KEY,
+ acao NVARCHAR(100) NOT NULL,
+ usuario NVARCHAR(100) NOT NULL,
+ sucesso BIT NOT NULL,
+ data DATETIME NOT NULL DEFAULT GETDATE()
+);
