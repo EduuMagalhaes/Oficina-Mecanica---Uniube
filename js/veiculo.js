@@ -1,6 +1,6 @@
 const btnSelecionarCliente = document.getElementById('btn-selecionar-cliente');
 const modalCliente = document.getElementById('modal-cliente');
-const btnFecharModal = document.getElementById('btn-fechar-modal');
+const btnFecharModal = document.getElementById('btn-fechar-modal-cliente');
 const buscarCliente = document.getElementById('buscar-cliente');
 const listaClientes = document.getElementById('lista-clientes');
 const clienteId = document.getElementById('cliente_id');

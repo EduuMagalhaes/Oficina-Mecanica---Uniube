@@ -153,7 +153,7 @@ form button {
     width: 100%;
 }
 
-#btn-fechar-modal {
+.btn-fechar-modal {
     display: block;
     background: none;
     border: none;
@@ -165,11 +165,11 @@ form button {
     cursor: pointer;
 }
 
-#btn-fechar-modal:hover {
+.btn-fechar-modal:hover {
     color: #000;
 }
 
-#lista-clientes {
+.lista-modal {
     overflow-y: auto;
     border: 1px solid #ddd;
     border-radius: 6px;
