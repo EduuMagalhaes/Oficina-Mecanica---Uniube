@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/auth.js" defer></script>
+    <script src="js/functions.js" defer></script>
     <script src="js/usuario.js" defer></script>
-    <script src="js/api.js" defer></script>
     <title>Oficina Mecânica - Cadastro de Usuários</title>
 </head>
 
@@ -28,33 +28,74 @@
             <li><a href="#" onclick="sair()">Sair</a></li>
         </ul>
     </nav>
-    <main>
-        <h2>Cadastro de Usuários</h2>
+    <main class="main-largo">
+        <div class="topo-pagina">
+            <h2>Usuários Cadastrados</h2>
+            <button type="button" id="btn-novo-usuario" class="btn-primario">+ Novo Usuário</button>
+        </div>
 
-        <form id="form-usuario">
-            <label for="nome">Nome</label>
-            <input type="text" id="nome" name="nome" maxlength="150" minlength="2" required>
+        <input type="text" id="buscar-usuario-tabela" placeholder="Buscar usuário por nome, e-mail ou tipo...">
 
-            <label for="email">E-mail / Login</label>
-            <input type="email" autocomplete="email" id="email" name="email" maxlength="254" required>
+        <div id="mensagem-lista" role="status" aria-live="polite"></div>
 
-            <label for="senha">Senha</label>
-            <input type="password" id="senha" name="senha" minlength="8" maxlength="30" autocomplete="new-password"
-                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\W_]).{8,30}"
-                title="A senha deve ter entre 8 e 30 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial."
-                required>
+        <div class="tabela-container">
+            <table class="tabela-dados">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail / Login</th>
+                        <th>Tipo</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-tabela-usuarios">
+                    <tr>
+                        <td colspan="4">Carregando usuários...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <label for="tipo">Tipo de usuário</label>
-            <select id="tipo" name="tipo" required>
-                <option value="">Selecione</option>
-                <option value="admin">Administrador</option>
-                <option value="mecanico">Mecânico</option>
-            </select>
+        <a class="voltar" href="index.html">Voltar à página inicial</a>
 
-            <button id="btn-usuario" type="submit">Cadastrar usuário</button>
-        </form>
+        <div id="modal-form-usuario" class="modal" role="dialog" aria-modal="true"
+            aria-labelledby="titulo-modal-usuario">
+            <div class="modal-conteudo">
+                <div class="modal-topo">
+                    <h3 id="titulo-modal-usuario">Novo Usuário</h3>
+                    <button type="button" id="btn-fechar-modal-form" class="btn-fechar-modal"
+                        aria-label="Fechar">&times;</button>
+                </div>
 
-        <div id="mensagem" role="status" aria-live="polite"></div>
+                <form id="form-usuario">
+                    <input type="hidden" id="usuario-id" name="id">
+
+                    <label for="nome">Nome:</label>
+                    <input type="text" id="nome" name="nome" maxlength="150" minlength="2" required>
+
+                    <label for="email">E-mail / Login:</label>
+                    <input type="email" autocomplete="email" id="email" name="email" maxlength="254" required>
+
+                    <label for="senha" id="label-senha">Senha:</label>
+                    <input type="password" id="senha" name="senha" minlength="8" maxlength="30"
+                        autocomplete="new-password" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\W_]).{8,30}"
+                        title="A senha deve ter entre 8 e 30 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial."
+                        required>
+                    <small id="ajuda-senha" class="texto-ajuda"></small>
+
+                    <label for="tipo">Tipo de usuário:</label>
+                    <select id="tipo" name="tipo" required>
+                        <option value="">Selecione</option>
+                        <option value="admin">Administrador</option>
+                        <option value="mecanico">Mecânico</option>
+                    </select>
+
+                    <button id="btn-usuario" type="submit">Salvar</button>
+                </form>
+
+                <div id="mensagem-modal" role="status" aria-live="polite"></div>
+            </div>
+        </div>
     </main>
 </body>
 

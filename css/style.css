@@ -349,3 +349,13 @@ input[id^="buscar-"]:focus {
 .btn-secundario:hover {
     background: #cbd5e1;
 }
+
+.texto-ajuda {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: #666;
+}
