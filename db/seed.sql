@@ -6,11 +6,12 @@ SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 
 DECLARE @senha_hash VARCHAR(255) =
-    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
+    '$2y$10$u0474fR7uP1L2K.vL.mR4e.u0474fR7uP1L2K.vL.mR4e.u0474fR7u';
 
 INSERT INTO usuarios (nome, email, senha_hash, tipo)
 VALUES
-    (N'Administrador', 'admin@oficina.test', @senha_hash, 'admin'),
+    (N'Administrador', 'admin@email.com', @senha_hash, 'admin'),
+    (N'Mecânico', 'mecanico@email.com', @senha_hash, 'mecanico'),
     (N'Carlos Silva', 'carlos@oficina.test', @senha_hash, 'mecanico'),
     (N'Juliana Costa', 'juliana@oficina.test', @senha_hash, 'mecanico');
 
