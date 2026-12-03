@@ -11,6 +11,20 @@ async function verificarSessao() {
         if (elementoUsuario && dados.usuario) {
             elementoUsuario.textContent = `Olá, ${dados.usuario}`;
         }
+
+        if (dados.tipo !== 'admin') {
+            const paginaAtual = window.location.pathname.split('/').pop();
+
+            if (paginaAtual === 'mecanico.html' || paginaAtual === 'usuario.html') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.querySelectorAll('nav a[href="mecanico.html"], nav a[href="usuario.html"]').forEach((link) => {
+                link.parentElement.style.display = 'none';
+            });
+        }
+
     } catch (erro) {
         window.location.href = 'login.html';
     }

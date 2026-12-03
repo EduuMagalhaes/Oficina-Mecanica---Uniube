@@ -234,4 +234,12 @@ function exigirLogin() {
     }
 }
 
+function exigirAdmin() {
+    exigirLogin();
+
+    if (($_SESSION['usuario_tipo'] ?? '') !== 'admin') {
+        responderJSON(false, 'Acesso restrito a administradores.', 403);
+    }
+}
+
 ?>

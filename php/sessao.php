@@ -9,5 +9,6 @@ if (empty($_SESSION['usuario_id'])) {
 
 echo json_encode([
     'sucesso' => true,
-    'usuario' => $_SESSION['usuario_nome']
+    'usuario' => $_SESSION['usuario_nome'],
+    'tipo' => $_SESSION['usuario_tipo']
 ]);

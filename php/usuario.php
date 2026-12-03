@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/functions.php';
 
-exigirLogin();
+exigirAdmin();
 
 validarCamposTexto($_POST, ['nome', 'email', 'senha', 'tipo']);
 
