@@ -14,6 +14,9 @@ header {
     background: #1f3a5f;
     color: #fff;
     padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 nav {
@@ -175,4 +178,9 @@ form button {
 
 .cliente-item:hover {
     background: #f2f2f2;
+}
+
+#usuario-logado {
+    font-size: 14px;
+    font-weight: bold;
 }

@@ -5,6 +5,12 @@ async function verificarSessao() {
         if (!resposta.ok) {
             window.location.href = 'login.html';
         }
+        const dados = await resposta.json();
+        const elementoUsuario = document.getElementById('usuario-logado');
+
+        if (elementoUsuario && dados.usuario) {
+            elementoUsuario.textContent = `Olá, ${dados.usuario}`;
+        }
     } catch (erro) {
         window.location.href = 'login.html';
     }
