@@ -24,6 +24,7 @@ async function verificarSessao() {
                 link.parentElement.style.display = 'none';
             });
         }
+        document.body.style.display = 'block';
 
     } catch (erro) {
         window.location.href = 'login.html';

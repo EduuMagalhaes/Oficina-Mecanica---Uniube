@@ -8,6 +8,11 @@ body {
     font-family: Arial, sans-serif;
     background: #f2f4f7;
     color: #222;
+    display: none;
+}
+
+body.login-page {
+    display: block;
 }
 
 header {
