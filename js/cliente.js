@@ -45,7 +45,7 @@ function renderizarTabela(clientes) {
         tr.appendChild(criarCelulaTexto(cliente.endereco));
         tr.appendChild(
             criarCelulaAcoes(
-                () => abrirModalEditar(cliente.id),
+                () => abrirModalEditarCliente(cliente.id),
                 () => excluirCliente(cliente.id, cliente.nome)
             )
         );
@@ -78,7 +78,7 @@ document.getElementById('btn-novo-cliente').addEventListener('click', () => {
     });
 });
 
-function abrirModalEditar(id) {
+function abrirModalEditarCliente(id) {
     const cliente = listaClientes.find((c) => Number(c.id) === Number(id));
     if (!cliente) return;
 
