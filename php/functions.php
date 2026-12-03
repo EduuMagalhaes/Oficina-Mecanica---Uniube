@@ -242,4 +242,21 @@ function exigirAdmin() {
     }
 }
 
+function lerJSONRequisicao() {
+    $conteudo = file_get_contents('php://input');
+    $dados = json_decode($conteudo, true);
+
+    if (!is_array($dados)) {
+        responderJSON(false, 'Corpo da requisição JSON inválido.', 400);
+    }
+
+    foreach ($dados as $chave => $valor) {
+        if (is_int($valor) || is_float($valor)) {
+            $dados[$chave] = (string) $valor;
+        }
+    }
+
+    return $dados;
+}
+
 ?>
