@@ -8,9 +8,9 @@ validarCamposTexto($_POST, ['nome', 'codigo', 'fornecedor', 'preco_custo', 'prec
 $nome = validarNome($_POST['nome']);
 $codigo = validarCodigo($_POST['codigo']);
 $fornecedor = validarNome($_POST['fornecedor']);
-$preco_custo = validarNumeroNaoNegativo($_POST['preco_custo']);
+$preco_custo = validarNumeroNaoNegativo($_POST['preco_custo'], 'Preço de custo');
 $preco_venda = validarPrecoVenda($_POST['preco_venda'],$_POST['preco_custo']);
-$qtd_estoque = validarNumeroNaoNegativo($_POST['qtd_estoque']);
+$qtd_estoque = validarNumeroNaoNegativo($_POST['qtd_estoque'], 'Quantidade em estoque');
 
 try {
     require __DIR__ . '/../db/conexao.php';

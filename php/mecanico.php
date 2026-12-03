@@ -9,7 +9,7 @@ $nome = validarNome($_POST['nome']);
 $especialidade = trim($_POST['especialidade']);
 $telefone = validarTelefone($_POST['telefone']);
 $data_admissao = validarDataNaoFutura($_POST['data_admissao']);
-$valor_hora = validarNumeroNaoNegativo($_POST['valor_hora']);
+$valor_hora = validarNumeroNaoNegativo($_POST['valor_hora'], 'Valor da hora');
 
 try {
     require __DIR__ . '/../db/conexao.php';
