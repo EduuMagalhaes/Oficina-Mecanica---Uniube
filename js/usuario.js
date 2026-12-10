@@ -9,34 +9,12 @@ const inputSenha = document.getElementById('senha');
 const labelSenha = document.getElementById('label-senha');
 const ajudaSenha = document.getElementById('ajuda-senha');
 const btnSalvarUsuario = document.getElementById('btn-usuario');
-const divMensagemModal = document.getElementById('mensagem-modal');
+const divMensagemModal = document.getElementById('mensagem-modal-usuario');
 const btnNovoUsuario = document.getElementById('btn-novo-usuario');
-const btnFecharModalForm = document.getElementById('btn-fechar-modal-form');
+const btnFecharModalForm = document.getElementById('btn-fechar-modal-usuario');
 
 let listaUsuarios = [];
 let enviandoFormulario = false;
-
-function formatarTipoUsuario(tipo) {
-    if (tipo === 'admin') return 'Administrador';
-    if (tipo === 'mecanico') return 'Mecânico';
-    return tipo;
-}
-
-function fecharModalUsuario() {
-    modalFormUsuario.classList.remove('ativo', 'aberta', 'aberto', 'visivel');
-    modalFormUsuario.style.display = '';
-}
-
-function mostrarMensagemLista(texto, classe, duracao = 4000) {
-    divMensagemLista.textContent = texto;
-    divMensagemLista.className = classe;
-    if (duracao > 0) {
-        setTimeout(() => {
-            divMensagemLista.textContent = '';
-            divMensagemLista.className = '';
-        }, duracao);
-    }
-}
 
 async function carregarUsuarios() {
     try {
@@ -44,14 +22,14 @@ async function carregarUsuarios() {
         const resultado = await resposta.json();
 
         if (!resposta.ok || !resultado.sucesso) {
-            exibirMensagemTabela(corpoTabela, 4, resultado.mensagem || 'Erro ao carregar usuários.');
+            exibirMensagemTabela(corpoTabela, resultado.mensagem || 'Erro ao carregar usuários.', 4);
             return;
         }
 
-        listaUsuarios = resultado.dados || [];
+        listaUsuarios = resultado.dados;
         renderizarTabelaUsuarios(listaUsuarios);
     } catch (erro) {
-        exibirMensagemTabela(corpoTabela, 4, 'Erro de conexão com o servidor.');
+        exibirMensagemTabela(corpoTabela, 'Erro de conexão com o servidor.', 4);
     }
 }
 
@@ -59,7 +37,7 @@ function renderizarTabelaUsuarios(usuarios) {
     corpoTabela.innerHTML = '';
 
     if (usuarios.length === 0) {
-        exibirMensagemTabela(corpoTabela, 4, 'Nenhum usuário encontrado.');
+        exibirMensagemTabela(corpoTabela, 'Nenhum usuário encontrado.', 4);
         return;
     }
 
@@ -73,7 +51,6 @@ function renderizarTabelaUsuarios(usuarios) {
         tdEmail.textContent = u.email;
 
         const tdTipo = document.createElement('td');
-        tdTipo.className = 'nowrap';
         tdTipo.textContent = formatarTipoUsuario(u.tipo);
 
         tr.appendChild(tdNome);
@@ -91,20 +68,18 @@ function renderizarTabelaUsuarios(usuarios) {
 }
 
 inputBuscaTabela.addEventListener('input', () => {
-    const termo = normalizarTexto(inputBuscaTabela.value);
-    const filtrados = listaUsuarios.filter((u) => {
-        const nome = normalizarTexto(u.nome);
-        const email = normalizarTexto(u.email);
-        const tipo = normalizarTexto(formatarTipoUsuario(u.tipo));
-        return nome.includes(termo) || email.includes(termo) || tipo.includes(termo);
-    });
+    const termo = inputBuscaTabela.value.trim().toLowerCase();
+
+    const filtrados = listaUsuarios.filter((u) =>
+        u.nome.toLowerCase().includes(termo) ||
+        u.email.toLowerCase().includes(termo) ||
+        formatarTipoUsuario(u.tipo).toLowerCase().includes(termo)
+    );
+
     renderizarTabelaUsuarios(filtrados);
 });
 
-function abrirModalNovo() {
-    divMensagemLista.textContent = '';
-    divMensagemLista.className = '';
-
+btnNovoUsuario.addEventListener('click', () => {
     abrirModalFormulario({
         modal: modalFormUsuario,
         form: formUsuario,
@@ -113,11 +88,7 @@ function abrirModalNovo() {
         tituloTexto: 'Novo Usuário',
         mensagemEl: divMensagemModal
     });
-
-    inputSenha.required = true;
-    labelSenha.textContent = 'Senha:';
-    ajudaSenha.textContent = '';
-}
+});
 
 function abrirModalEditarUsuario(id) {
     const usuario = listaUsuarios.find((u) => Number(u.id) === Number(id));
@@ -146,7 +117,6 @@ function abrirModalEditarUsuario(id) {
     ajudaSenha.textContent = 'Deixe em branco para manter a senha atual.';
 }
 
-btnNovoUsuario.addEventListener('click', abrirModalNovo);
 configurarFechamentoModal(modalFormUsuario, btnFecharModalForm);
 
 formUsuario.addEventListener('submit', async (evento) => {
@@ -181,15 +151,15 @@ formUsuario.addEventListener('submit', async (evento) => {
 
         const resultado = await resposta.json();
 
-        if (!resposta.ok || !resultado.sucesso) {
-            divMensagemModal.textContent = resultado.mensagem || 'Erro ao salvar usuário.';
-            divMensagemModal.className = 'erro';
-            return;
-        }
+        divMensagemModal.textContent = resultado.mensagem;
+        divMensagemModal.className = resultado.sucesso ? 'sucesso' : 'erro';
 
-        fecharModalUsuario();
-        mostrarMensagemLista(resultado.mensagem, 'sucesso');
-        await carregarUsuarios();
+        if (resultado.sucesso) {
+            await carregarUsuarios();
+            setTimeout(() => {
+                modalFormUsuario.style.display = 'none';
+            }, 800);
+        }
     } catch (erro) {
         console.error('Erro no envio de usuário:', erro);
         divMensagemModal.textContent = 'Erro de conexão com o servidor.';
@@ -201,30 +171,13 @@ formUsuario.addEventListener('submit', async (evento) => {
 });
 
 async function excluirUsuario(id, nome) {
-    const confirmado = await confirmarAcao(
-        `Tem certeza que deseja excluir o usuário "${nome}"? Esta ação não poderá ser desfeita.`
-    );
-    if (!confirmado) return;
-
-    try {
-        const resposta = await fetch('php/usuario.php', {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: Number(id) })
-        });
-
-        const resultado = await resposta.json();
-
-        if (!resposta.ok || !resultado.sucesso) {
-            mostrarMensagemLista(resultado.mensagem || 'Erro ao excluir usuário.', 'erro', 5000);
-            return;
-        }
-
-        mostrarMensagemLista(resultado.mensagem, 'sucesso');
-        await carregarUsuarios();
-    } catch (erro) {
-        mostrarMensagemLista('Erro de conexão com o servidor.', 'erro', 5000);
-    }
+    excluirRegistro({
+        url: 'php/usuario.php',
+        id: id,
+        descricao: `o usuário "${nome}"`,
+        mensagemEl: divMensagemLista,
+        aoSucesso: carregarUsuarios
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {

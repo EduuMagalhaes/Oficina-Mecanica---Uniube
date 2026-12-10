@@ -1,11 +1,5 @@
 let timeoutMensagem = null;
 
-function criarCelulaTexto(texto) {
-    const td = document.createElement('td');
-    td.textContent = texto ?? '';
-    return td;
-}
-
 function exibirMensagemTabela(tbody, mensagem, colunas) {
     tbody.innerHTML = '';
     const tr = document.createElement('tr');
@@ -187,4 +181,24 @@ function confirmarAcao(mensagem) {
             if (e.target === overlay) finalizar(false);
         });
     });
+}
+
+function formatarData(dataISO) {
+    if (!dataISO) return '';
+    const apenasData = String(dataISO).split(' ')[0];
+    const partes = apenasData.split('-');
+    if (partes.length !== 3) return dataISO;
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+function formatarMoeda(valor) {
+    const numero = Number(valor);
+    if (Number.isNaN(numero)) return valor;
+    return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatarTipoUsuario(tipo) {
+    if (tipo === 'admin') return 'Administrador';
+    if (tipo === 'mecanico') return 'Mecânico';
+    return tipo;
 }

@@ -1,6 +1,3 @@
-let listaVeiculos = [];
-let listaClientes = [];
-
 const tbodyVeiculos = document.getElementById('tbody-veiculos');
 const inputBuscaTabela = document.getElementById('buscar-veiculo-tabela');
 const divMensagemLista = document.getElementById('mensagem-lista');
@@ -8,13 +5,21 @@ const modalFormVeiculo = document.getElementById('modal-form-veiculo');
 const formVeiculo = document.getElementById('form-veiculo');
 const tituloModalVeiculo = document.getElementById('titulo-modal-veiculo');
 const inputVeiculoId = document.getElementById('veiculo-id');
-const divMensagemModal = document.getElementById('mensagem');
+const divMensagemModal = document.getElementById('mensagem-modal-veiculo');
 const btnSelecionarCliente = document.getElementById('btn-selecionar-cliente');
 const modalSelecaoCliente = document.getElementById('modal-cliente');
 const inputBuscarClienteModal = document.getElementById('buscar-cliente');
 const divListaClientesModal = document.getElementById('lista-clientes');
 const inputClienteId = document.getElementById('cliente_id');
 const inputClienteNome = document.getElementById('cliente_nome');
+const btnMovoVeiculo = document.getElementById('btn-novo-veiculo');
+const btnFecharModalVeiculo = document.getElementById('btn-fechar-modal-veiculo');
+const btnFecharModalCliente = document.getElementById('btn-fechar-modal-cliente');
+const btnSalvarVeiculo = document.getElementById('btn-salvar-veiculo');
+
+let listaVeiculos = [];
+let listaClientes = [];
+let enviandoFormulario = false;
 
 async function carregarVeiculos() {
     try {
@@ -22,7 +27,7 @@ async function carregarVeiculos() {
         const resultado = await resposta.json();
 
         if (!resposta.ok || !resultado.sucesso) {
-            exibirMensagemTabela(tbodyVeiculos, resultado.mensagem || 'Erro ao carregar veículos.', 8);
+            exibirMensagemTabela(tbodyVeiculos, resultado.mensagem || 'Erro ao carregar veículos.', 7);
             return;
         }
 
@@ -34,28 +39,40 @@ async function carregarVeiculos() {
 }
 
 function renderizarTabelaVeiculos(veiculos) {
+    tbodyVeiculos.innerHTML = '';
+
     if (veiculos.length === 0) {
-        exibirMensagemTabela(tbodyVeiculos, 'Nenhum veículo encontrado.', 8);
+        exibirMensagemTabela(tbodyVeiculos, 'Nenhum veículo encontrado.', 7);
         return;
     }
-
-    tbodyVeiculos.innerHTML = '';
 
     veiculos.forEach((v) => {
         const tr = document.createElement('tr');
 
-        const tdPlaca = criarCelulaTexto(v.placa);
-        tdPlaca.className = 'nowrap';
+        const tdPlaca = document.createElement('td');
+        tdPlaca.textContent = v.placa;
 
-        const kmFormatado = Number(v.quilometragem).toLocaleString('pt-BR') + ' km';
+        const tdMarca = document.createElement('td');
+        tdMarca.textContent = v.marca;
 
-        tr.appendChild(criarCelulaTexto(v.id));
+        const tdModelo = document.createElement('td');
+        tdModelo.textContent = v.modelo;
+
+        const tdAno = document.createElement('td');
+        tdAno.textContent = v.ano;
+
+        const tdQuilometragem = document.createElement('td');
+        tdQuilometragem.textContent = Number(v.quilometragem).toLocaleString('pt-BR') + ' km';
+
+        const tdCliente = document.createElement('td');
+        tdCliente.textContent = v.cliente_nome;
+
         tr.appendChild(tdPlaca);
-        tr.appendChild(criarCelulaTexto(v.marca));
-        tr.appendChild(criarCelulaTexto(v.modelo));
-        tr.appendChild(criarCelulaTexto(v.ano));
-        tr.appendChild(criarCelulaTexto(kmFormatado));
-        tr.appendChild(criarCelulaTexto(v.cliente_nome));
+        tr.appendChild(tdMarca);
+        tr.appendChild(tdModelo);
+        tr.appendChild(tdAno);
+        tr.appendChild(tdQuilometragem);
+        tr.appendChild(tdCliente);
         tr.appendChild(
             criarCelulaAcoes(
                 () => abrirModalEditarVeiculo(v.id),
@@ -81,10 +98,7 @@ inputBuscaTabela.addEventListener('input', () => {
     renderizarTabelaVeiculos(filtrados);
 });
 
-document.getElementById('btn-novo-veiculo').addEventListener('click', () => {
-    divMensagemLista.textContent = '';
-    divMensagemLista.className = '';
-
+btnMovoVeiculo.addEventListener('click', () => {
     abrirModalFormulario({
         modal: modalFormVeiculo,
         form: formVeiculo,
@@ -93,17 +107,11 @@ document.getElementById('btn-novo-veiculo').addEventListener('click', () => {
         tituloTexto: 'Novo Veículo',
         mensagemEl: divMensagemModal
     });
-
-    inputClienteId.value = '';
-    inputClienteNome.value = '';
 });
 
 function abrirModalEditarVeiculo(id) {
     const veiculo = listaVeiculos.find((v) => Number(v.id) === Number(id));
     if (!veiculo) return;
-
-    divMensagemLista.textContent = '';
-    divMensagemLista.className = '';
 
     abrirModalFormulario({
         modal: modalFormVeiculo,
@@ -124,7 +132,7 @@ function abrirModalEditarVeiculo(id) {
     inputClienteNome.value = veiculo.cliente_nome;
 }
 
-configurarFechamentoModal(modalFormVeiculo, document.getElementById('btn-fechar-modal-veiculo'));
+configurarFechamentoModal(modalFormVeiculo, btnFecharModalVeiculo);
 
 async function carregarClientesParaSelecao() {
     try {
@@ -185,7 +193,8 @@ inputBuscarClienteModal.addEventListener('input', () => {
     renderizarClientesModal(inputBuscarClienteModal.value);
 });
 
-configurarFechamentoModal(modalSelecaoCliente, document.getElementById('btn-fechar-modal-cliente'));
+configurarFechamentoModal(modalSelecaoCliente, btnFecharModalCliente);
+
 
 formVeiculo.addEventListener('submit', async (evento) => {
     evento.preventDefault();
@@ -212,6 +221,11 @@ formVeiculo.addEventListener('submit', async (evento) => {
         payload.id = id;
     }
 
+    enviandoFormulario = true;
+    btnSalvarVeiculo.disabled = true;
+    divMensagemModal.textContent = 'Salvando...';
+    divMensagemModal.className = '';
+
     try {
         const resposta = await fetch('php/veiculo.php', {
             method: ehEdicao ? 'PUT' : 'POST',
@@ -233,8 +247,12 @@ formVeiculo.addEventListener('submit', async (evento) => {
             }, 800);
         }
     } catch (erro) {
+        console.error('Erro no envio de veículo:', erro);
         divMensagemModal.textContent = 'Erro ao comunicar com o servidor.';
         divMensagemModal.className = 'erro';
+    } finally {
+        enviandoFormulario = false;
+        btnSalvarVeiculo.disabled = false;
     }
 });
 
@@ -248,5 +266,7 @@ function excluirVeiculo(id, descricao) {
     });
 }
 
-carregarVeiculos();
-carregarClientesParaSelecao();
+document.addEventListener('DOMContentLoaded', () => {
+    carregarVeiculos();
+    carregarClientesParaSelecao();
+});

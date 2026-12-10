@@ -1,13 +1,17 @@
-let listaClientes = [];
-
 const tbodyClientes = document.getElementById('tbody-clientes');
 const inputBusca = document.getElementById('buscar-cliente-tabela');
 const modalCliente = document.getElementById('modal-form-cliente');
 const formCliente = document.getElementById('form-cliente');
 const tituloModal = document.getElementById('titulo-modal-cliente');
 const inputId = document.getElementById('cliente-id');
-const divMensagemModal = document.getElementById('mensagem');
+const divMensagemModal = document.getElementById('mensagem-modal-cliente');
 const divMensagemLista = document.getElementById('mensagem-lista');
+const btnNovoCliente = document.getElementById('btn-novo-cliente');
+const btnFecharModalCliente = document.getElementById('btn-fechar-modal-cliente');
+const btnSalvarCliente = document.getElementById('btn-salvar-cliente');
+
+let listaClientes = [];
+let enviandoFormulario = false;
 
 async function carregarClientes() {
     try {
@@ -15,40 +19,52 @@ async function carregarClientes() {
         const resultado = await resposta.json();
 
         if (!resposta.ok || !resultado.sucesso) {
-            exibirMensagemTabela(tbodyClientes, resultado.mensagem || 'Erro ao carregar clientes.', 7);
+            exibirMensagemTabela(tbodyClientes, resultado.mensagem || 'Erro ao carregar clientes.', 6);
             return;
         }
 
         listaClientes = resultado.dados;
-        renderizarTabela(listaClientes);
+        renderizarTabelaClientes(listaClientes);
     } catch (erro) {
         exibirMensagemTabela(tbodyClientes, 'Erro de conexão com o servidor.', 7);
     }
 }
 
-function renderizarTabela(clientes) {
+function renderizarTabelaClientes(clientes) {
+    tbodyClientes.innerHTML = '';
+
     if (clientes.length === 0) {
-        exibirMensagemTabela(tbodyClientes, 'Nenhum cliente encontrado.', 7);
+        exibirMensagemTabela(tbodyClientes, 'Nenhum cliente encontrado.', 6);
         return;
     }
 
-    tbodyClientes.innerHTML = '';
-
-    clientes.forEach((cliente) => {
+    clientes.forEach((c) => {
         const tr = document.createElement('tr');
 
-        tr.appendChild(criarCelulaTexto(cliente.id));
-        tr.appendChild(criarCelulaTexto(cliente.nome));
-        tr.appendChild(criarCelulaTexto(formatarCPF(cliente.cpf)));
-        tr.appendChild(criarCelulaTexto(formatarTelefone(cliente.telefone)));
-        tr.appendChild(criarCelulaTexto(cliente.email));
-        tr.appendChild(criarCelulaTexto(cliente.endereco));
-        tr.appendChild(
-            criarCelulaAcoes(
-                () => abrirModalEditarCliente(cliente.id),
-                () => excluirCliente(cliente.id, cliente.nome)
-            )
-        );
+        const tdNome = document.createElement('td');
+        tdNome.textContent = c.nome;
+
+        const tdCPF = document.createElement('td');
+        tdCPF.textContent = formatarCPF(c.cpf);
+
+        const tdTelefone = document.createElement('td');
+        tdTelefone.textContent = formatarTelefone(c.telefone);
+
+        const tdEmail = document.createElement('td');
+        tdEmail.textContent = c.email;
+
+        const tdEndereco = document.createElement('td');
+        tdEndereco.textContent = c.endereco;
+
+        tr.appendChild(tdNome);
+        tr.appendChild(tdCPF);
+        tr.appendChild(tdTelefone);
+        tr.appendChild(tdEmail);
+        tr.appendChild(tdEndereco);
+        tr.appendChild(criarCelulaAcoes(
+            () => abrirModalEditarCliente(c.id),
+            () => excluirCliente(c.id, c.nome)
+        ));
 
         tbodyClientes.appendChild(tr);
     });
@@ -67,7 +83,7 @@ inputBusca.addEventListener('input', () => {
     renderizarTabela(filtrados);
 });
 
-document.getElementById('btn-novo-cliente').addEventListener('click', () => {
+btnNovoCliente.addEventListener('click', () => {
     abrirModalFormulario({
         modal: modalCliente,
         form: formCliente,
@@ -99,13 +115,14 @@ function abrirModalEditarCliente(id) {
     document.getElementById('endereco').value = cliente.endereco || '';
 }
 
-configurarFechamentoModal(modalCliente, document.getElementById('btn-fechar-modal-cliente'));
+configurarFechamentoModal(modalCliente, btnFecharModalCliente);
 
 formCliente.addEventListener('submit', async (evento) => {
     evento.preventDefault();
+    if (enviandoFormulario) return;
 
     const id = inputId.value.trim();
-    const ehEdicao = id !== '';
+    const eEdicao = id !== '';
 
     const payload = {
         nome: document.getElementById('nome').value,
@@ -115,16 +132,19 @@ formCliente.addEventListener('submit', async (evento) => {
         endereco: document.getElementById('endereco').value
     };
 
-    if (ehEdicao) {
+    if (eEdicao) {
         payload.id = id;
     }
 
+    enviandoFormulario = true;
+    btnSalvarCliente.disabled = true;
+    divMensagemModal.textContent = 'Salvando...';
+    divMensagemModal.className = '';
+
     try {
         const resposta = await fetch('php/cliente.php', {
-            method: ehEdicao ? 'PUT' : 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            method: eEdicao ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
 
@@ -142,6 +162,9 @@ formCliente.addEventListener('submit', async (evento) => {
     } catch (erro) {
         divMensagemModal.textContent = 'Erro ao comunicar com o servidor.';
         divMensagemModal.className = 'erro';
+    } finally {
+        enviandoFormulario = false;
+        btnSalvarCliente.disabled = false;
     }
 });
 
@@ -155,4 +178,6 @@ function excluirCliente(id, nome) {
     });
 }
 
-carregarClientes();
+document.addEventListener('DOMContentLoaded', () => {
+    carregarClientes();
+});
