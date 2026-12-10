@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/auth.js" defer></script>
-    <script src="js/api.js" defer></script>
+    <script src="js/functions.js" defer></script>
     <script src="js/os.js" defer></script>
     <title>Oficina Mecânica - Ordem de Serviço</title>
 </head>
@@ -28,51 +28,132 @@
             <li><a href="#" onclick="sair()">Sair</a></li>
         </ul>
     </nav>
-    <main>
-        <h2>Abertura de Ordem de Serviço</h2>
+    <main class="main-largo">
+        <div class="topo-pagina">
+            <h2>Ordens de Serviço</h2>
+            <button type="button" id="btn-nova-os" class="btn-primario">+ Abrir OS</button>
+        </div>
 
-        <form id="form-os">
-            <label for="cliente_nome">Cliente:</label>
-            <div class="campo-cliente">
-                <input type="text" id="cliente_nome" placeholder="Nenhum cliente selecionado" readonly>
-                <button type="button" id="btn-selecionar-cliente">Selecionar</button>
-            </div>
+        <input type="text" id="buscar-os-tabela"
+            placeholder="Buscar OS por número, cliente, placa, mecânico ou status...">
 
-            <input type="hidden" id="cliente_id" name="cliente_id">
+        <div id="mensagem-lista"></div>
 
-            <label for="veiculo_nome">Veículo:</label>
-            <div class="campo-cliente">
-                <input type="text" id="veiculo_nome" placeholder="Nenhum veículo selecionado" readonly>
-                <button type="button" id="btn-selecionar-veiculo">Selecionar</button>
-            </div>
-
-            <input type="hidden" id="veiculo_id" name="veiculo_id">
-
-            <label for="mecanico_id">Mecânico responsável:</label>
-            <select id="mecanico_id" name="mecanico_id" required>
-                <option value="">Selecione um mecânico</option>
-            </select>
-
-            <label for="entrada">Data de entrada:</label>
-            <input type="date" id="entrada" name="entrada" required>
-
-            <label for="defeito">Defeito relatado:</label>
-            <textarea id="defeito" name="defeito" rows="4" placeholder="Descreva o problema" required></textarea>
-
-            <label for="status">Status:</label>
-            <select id="status" name="status" required>
-                <option value="Aberta" selected>Aberta</option>
-                <option value="Em andamento">Em andamento</option>
-                <option value="Aguardando peça">Aguardando peça</option>
-                <option value="Finalizada">Finalizada</option>
-            </select>
-
-            <button type="button" onclick="botaoAbrirOS()">Abrir OS</button>
-        </form>
-
-        <div id="mensagem"></div>
+        <div class="tabela-container">
+            <table class="tabela-dados">
+                <thead>
+                    <tr>
+                        <th>OS #</th>
+                        <th>Cliente</th>
+                        <th>Veículo</th>
+                        <th>Mecânico</th>
+                        <th>Entrada</th>
+                        <th>Status</th>
+                        <th>Total Peças</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-tabela-os">
+                    <tr>
+                        <td colspan="8">Carregando ordens de serviço...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <a class="voltar" href="index.html">Voltar à página inicial</a>
+
+        <div id="modal-form-os" class="modal">
+            <div class="modal-conteudo">
+                <div class="modal-topo">
+                    <h3 id="titulo-modal-os">Abertura de Ordem de Serviço</h3>
+                    <button type="button" id="btn-fechar-modal-os" class="btn-fechar-modal">&times;</button>
+                </div>
+
+                <form id="form-os">
+                    <input type="hidden" id="os-id" name="id">
+
+                    <label for="cliente_nome">Cliente:</label>
+                    <div class="campo-cliente">
+                        <input type="text" id="cliente_nome" placeholder="Nenhum cliente selecionado" readonly>
+                        <button type="button" id="btn-selecionar-cliente">Selecionar</button>
+                    </div>
+                    <input type="hidden" id="cliente_id" name="cliente_id">
+
+                    <label for="veiculo_nome">Veículo:</label>
+                    <div class="campo-cliente">
+                        <input type="text" id="veiculo_nome" placeholder="Nenhum veículo selecionado" readonly>
+                        <button type="button" id="btn-selecionar-veiculo">Selecionar</button>
+                    </div>
+                    <input type="hidden" id="veiculo_id" name="veiculo_id">
+
+                    <label for="mecanico_id">Mecânico responsável:</label>
+                    <select id="mecanico_id" name="mecanico_id" required>
+                        <option value="">Selecione um mecânico</option>
+                    </select>
+
+                    <label for="entrada">Data de entrada:</label>
+                    <input type="date" id="entrada" name="entrada" required>
+
+                    <label for="defeito">Defeito relatado:</label>
+                    <textarea id="defeito" name="defeito" rows="3" placeholder="Descreva o problema"
+                        required></textarea>
+
+                    <label for="status">Status:</label>
+                    <select id="status" name="status" required>
+                        <option value="Aberta" selected>Aberta</option>
+                        <option value="Em andamento">Em andamento</option>
+                        <option value="Aguardando peça">Aguardando peça</option>
+                        <option value="Finalizada">Finalizada</option>
+                    </select>
+
+                    <button id="btn-salvar-os" type="submit">Abrir OS</button>
+                </form>
+
+                <!-- SEÇÃO DE PEÇAS (EXIBIDA APENAS APÓS A OS ESTAR ABERTA) -->
+                <div id="secao-pecas-os" class="secao-pecas-os" style="display: none;">
+                    <h4>Peças Utilizadas na OS</h4>
+
+                    <div id="form-adicionar-peca-os" class="linha-adicionar-peca">
+                        <div class="campo-peca-select">
+                            <label for="peca_os_id">Peça:</label>
+                            <select id="peca_os_id">
+                                <option value="">Selecione uma peça</option>
+                            </select>
+                        </div>
+
+                        <div class="campo-peca-qtd">
+                            <label for="peca_os_qtd">Qtd:</label>
+                            <input type="number" id="peca_os_qtd" min="1" step="1" value="1">
+                        </div>
+
+                        <button type="button" id="btn-adicionar-peca-os" class="btn-primario">+ Adicionar</button>
+                    </div>
+
+                    <div class="tabela-container">
+                        <table class="tabela-dados">
+                            <thead>
+                                <tr>
+                                    <th>Peça</th>
+                                    <th>Qtd</th>
+                                    <th>Unitário</th>
+                                    <th>Subtotal</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corpo-tabela-pecas-os">
+                                <tr>
+                                    <td colspan="5">Nenhuma peça adicionada.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="total-pecas-os" class="total-pecas-os">Total em Peças: R$ 0,00</p>
+                </div>
+
+                <div id="mensagem-modal-os"></div>
+            </div>
+        </div>
 
         <div id="modal-cliente" class="modal">
             <div class="modal-conteudo">
@@ -80,9 +161,7 @@
                     <h3>Selecionar cliente</h3>
                     <button type="button" class="btn-fechar-modal" id="btn-fechar-modal-cliente">&times;</button>
                 </div>
-
                 <input type="text" id="buscar-cliente" placeholder="Buscar pelo nome...">
-
                 <div class="lista-modal" id="lista-clientes"></div>
             </div>
         </div>
@@ -93,9 +172,7 @@
                     <h3>Selecionar veículo</h3>
                     <button type="button" class="btn-fechar-modal" id="btn-fechar-modal-veiculo">&times;</button>
                 </div>
-
                 <input type="text" id="buscar-veiculo" placeholder="Buscar pela placa...">
-
                 <div class="lista-modal" id="lista-veiculos"></div>
             </div>
         </div>

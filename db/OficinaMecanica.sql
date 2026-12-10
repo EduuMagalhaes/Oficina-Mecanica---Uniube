@@ -86,3 +86,15 @@ CREATE TABLE historico (
  sucesso BIT NOT NULL,
  data DATETIME NOT NULL DEFAULT GETDATE()
 );
+
+CREATE TABLE os_pecas (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    os_id INT NOT NULL,
+    peca_id INT NOT NULL,
+    quantidade INT NOT NULL CHECK (quantidade > 0),
+    valor_unitario DECIMAL(10,2) NOT NULL,
+    CONSTRAINT fk_os_pecas_os FOREIGN KEY (os_id) REFERENCES ordens_servico(id) ON DELETE CASCADE,
+    CONSTRAINT fk_os_pecas_peca FOREIGN KEY (peca_id) REFERENCES pecas(id),
+    CONSTRAINT uq_os_peca UNIQUE (os_id, peca_id)
+);
+GO

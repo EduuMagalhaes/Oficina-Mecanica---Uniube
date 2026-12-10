@@ -359,3 +359,60 @@ input[id^="buscar-"]:focus {
     font-size: 0.85rem;
     color: #666;
 }
+
+.secao-pecas-os {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #d1d5db;
+}
+
+.secao-pecas-os h4 {
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+}
+
+.linha-adicionar-peca {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+
+.linha-adicionar-peca label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.campo-peca-select {
+    flex: 1;
+    min-width: 180px;
+}
+
+.campo-peca-qtd {
+    width: 90px;
+}
+
+.linha-adicionar-peca select,
+.linha-adicionar-peca input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background-color: #fff;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.linha-adicionar-peca button {
+    padding: 10px 16px;
+    white-space: nowrap;
+    margin: 0;
+}
+
+.total-pecas-os {
+    text-align: right;
+    font-weight: bold;
+    margin-top: 10px;
+}
