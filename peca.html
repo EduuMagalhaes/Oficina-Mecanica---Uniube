@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/auth.js" defer></script>
+    <script src="js/functions.js" defer></script>
     <script src="js/peca.js" defer></script>
-    <script src="js/api.js" defer></script>
     <title>Oficina Mecânica - Peças</title>
 </head>
 
@@ -28,35 +28,78 @@
             <li><a href="#" onclick="sair()">Sair</a></li>
         </ul>
     </nav>
-    <main>
-        <h2>Cadastro de Peça</h2>
-        <form id="form-peca">
-            <label for="nome">Nome da peça:</label>
-            <input type="text" id="nome" name="nome" minlength="2" maxlength="150" placeholder="Ex.: Pastilha de freio"
-                required>
+    <main class="main-largo">
+        <div class="topo-pagina">
+            <h2>Peças Cadastradas</h2>
+            <button type="button" id="btn-nova-peca" class="btn-primario">+ Nova Peça</button>
+        </div>
 
-            <label for="codigo">Código:</label>
-            <input type="text" id="codigo" name="codigo" placeholder="Ex.: PF2025" required>
+        <input type="text" id="buscar-peca-tabela" placeholder="Buscar peça por nome, código ou fornecedor...">
 
-            <label for="fornecedor">Fornecedor:</label>
-            <input type="text" id="fornecedor" name="fornecedor" minlength="2" maxlength="150"
-                placeholder="Ex.: AutoPeças LTDA" required>
+        <div id="mensagem-lista"></div>
 
-            <label for="preco_custo">Preço de custo (R$):</label>
-            <input type="number" id="preco_custo" name="preco_custo" min="0" step="0.01" placeholder="Ex.: 35.50"
-                required>
+        <div class="tabela-container">
+            <table class="tabela-dados">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Código</th>
+                        <th>Fornecedor</th>
+                        <th>Preço Custo</th>
+                        <th>Preço Venda</th>
+                        <th>Estoque</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-tabela-pecas">
+                    <tr>
+                        <td colspan="7">Carregando peças...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <label for="preco_venda">Preço de venda (R$):</label>
-            <input type="number" id="preco_venda" name="preco_venda" min="0" step="0.01" placeholder="Ex.: 65.00"
-                required>
-
-            <label for="qtd_estoque">Estoque:</label>
-            <input type="number" id="qtd_estoque" name="qtd_estoque" min="0" placeholder="Ex.: 20" required>
-
-            <button id="btn-peca" type="submit">Cadastrar</button>
-        </form>
-        <div id="mensagem"></div>
         <a class="voltar" href="index.html">Voltar à página inicial</a>
+
+        <div id="modal-form-peca" class="modal">
+            <div class="modal-conteudo">
+                <div class="modal-topo">
+                    <h3 id="titulo-modal-peca">Nova Peça</h3>
+                    <button type="button" id="btn-fechar-modal-peca" class="btn-fechar-modal">&times;</button>
+                </div>
+
+                <form id="form-peca">
+                    <input type="hidden" id="peca-id" name="id">
+
+                    <label for="nome">Nome da peça:</label>
+                    <input type="text" id="nome" name="nome" minlength="2" maxlength="150"
+                        placeholder="Ex.: Pastilha de freio" required>
+
+                    <label for="codigo">Código:</label>
+                    <input type="text" id="codigo" name="codigo" maxlength="50" placeholder="Ex.: PF2025" required>
+
+                    <label for="fornecedor">Fornecedor:</label>
+                    <input type="text" id="fornecedor" name="fornecedor" minlength="2" maxlength="150"
+                        placeholder="Ex.: AutoPeças LTDA" required>
+
+                    <label for="preco_custo">Preço de custo (R$):</label>
+                    <input type="number" id="preco_custo" name="preco_custo" min="0" step="0.01"
+                        placeholder="Ex.: 35.50" required>
+
+                    <label for="preco_venda">Preço de venda (R$):</label>
+                    <input type="number" id="preco_venda" name="preco_venda" min="0" step="0.01"
+                        placeholder="Ex.: 65.00" required>
+
+                    <label for="qtd_estoque">Estoque:</label>
+                    <input type="number" id="qtd_estoque" name="qtd_estoque" min="0" step="1" placeholder="Ex.: 20"
+                        required>
+
+                    <button id="btn-peca" type="submit">Salvar</button>
+                </form>
+
+                <div id="mensagem-modal-peca"></div>
+            </div>
+        </div>
     </main>
 </body>
 
